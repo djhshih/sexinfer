@@ -42,15 +42,20 @@ sex_stats <- function(x) {
 	c(prop_chrx_het=prop.het, prop_chrx=prop.chrX)
 }
 
+logit <- function(x) {
+	log(x) - log(1 - x)
+}
+
 nloci <- unlist(lapply(xs, nrow));
 valid <- nloci >= 100;
 
 sex.stats <- unlist(lapply(xs, sex_stats));
 
 sex.stats.mat <- matrix(unlist(sex.stats), ncol=2, byrow=TRUE, dimnames=list(samples, c("prop_chrx_het", "prop_chrx")));
+lsex.stats.mat <- logit(sex.stats.mat);
 
 # NB The cohort cannot be skewed too heavilty toward one sex
-km <- kmeans(sex.stats.mat[valid, ], 2);
+km <- kmeans(lsex.stats.mat[valid, ], 2);
 
 if (km$centers[1, "prop_chrx_het"] > km$centers[2, "prop_chrx_het"] &&
 		km$centers[1, "prop_chrx"] > km$centers[2, "prop_chrx"]) {
@@ -65,15 +70,16 @@ if (km$centers[1, "prop_chrx_het"] > km$centers[2, "prop_chrx_het"] &&
 sex.df <- data.frame(
 	sample_id = rownames(sex.stats.mat),
 	sex.stats.mat,
-	nloci = ns,
+	nloci = nloci,
 	predicted_sex = factor("Indeterminate", levels=c(centers.sex, "Indeterminate"))
 );
 sex.df$predicted_sex[valid] <- factor(km$cluster, labels=c(centers.sex));
 
+
 # remove predictions in ambiguous regions
 idx <- with(sex.df,
-	(prop_chrx_het < 0.003 & prop_chrx > 0.998) |
-	(prop_chrx_het > 0.003 & prop_chrx < 0.998)
+	(prop_chrx_het < 0.003 & prop_chrx > 0.9985) |
+	(prop_chrx_het > 0.003 & prop_chrx < 0.9985)
 );
 sex.df$predicted_sex[idx] = "Indeterminate";
 
@@ -91,6 +97,23 @@ qdraw(
 		theme_minimal()
 	,
 	file = tag(out.fname, tag="stats-plot", ext="pdf"),
+	width=6
+);
+
+qdraw(
+	ggplot(sex.df,
+			aes(
+				x=logit(prop_chrx_het), y=logit(prop_chrx),
+				fill = predicted_sex,
+				colour = nloci < 100
+			)
+		) + 
+		scale_fill_manual(values=c("orangered", "royalblue", "grey30")) +
+		scale_colour_manual(values=c("grey30", "green2")) +
+		geom_point(stroke=1, shape=21, alpha=0.5) +
+		theme_minimal()
+	,
+	file = tag(out.fname, tag=c("stats-plot", "logit"), ext="pdf"),
 	width=6
 );
 
