@@ -73,7 +73,14 @@ sex.df <- data.frame(
 	nloci = nloci,
 	predicted_sex = factor("Indeterminate", levels=c(centers.sex, "Indeterminate"))
 );
-sex.df$predicted_sex[valid] <- factor(km$cluster, labels=c(centers.sex));
+
+# TODO  Do something more robust here
+if (all(lsex.stats.mat[valid, "prop_chrx_het"] > -6) & all(lsex.stats.mat[valid, "prop_chrx"] > 7)) {
+	# all samples are female
+	sex.df$predicted_sex[valid] <- "XX";
+} else {
+	sex.df$predicted_sex[valid] <- factor(km$cluster, labels=c(centers.sex));
+}
 
 
 # remove predictions in ambiguous regions
