@@ -1,9 +1,9 @@
 library(io);
 library(dplyr);
 
-fnames <- list_files("xy-tsv", pattern=".*\\_xy.tsv");
-fnames.full <- list_files("xy-tsv", pattern=".*\\_xy.tsv", full.names=TRUE);
-samples <- sub("_xy.tsv", "", fnames);
+fnames <- list_files("xy-tsv", pattern=".*_xy\\.tsv");
+fnames.full <- list_files("xy-tsv", pattern=".*_xy\\.tsv", full.names=TRUE);
+samples <- sub("_xy\\.tsv", "", fnames);
 
 xs <- lapply(
 	fnames.full,

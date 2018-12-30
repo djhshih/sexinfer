@@ -14,7 +14,11 @@ mkdir -p jobs
 for fpath in $(cat $infile); do
 	fbase=${fpath##*/}
 	fstem=${fbase%.*}
-	echo $fpath
-	echo "$basepath/call-xy-snps.sh $fpath ${outdir}/${fstem}${fsuffix} $fasta_ref" > jobs/mpileup_${fstem}.sh
-	bash jobs/mpileup_${fstem}.sh
+	outfile=${outdir}/${fstem}${fsuffix}
+	if [[ ! -f $outfile ]]; then
+		echo $fpath
+		echo "$basepath/call-xy-snps.sh $fpath $outfile $fasta_ref" > jobs/mpileup_${fstem}.sh
+		bash jobs/mpileup_${fstem}.sh
+		#qsub -V jobs/mpileup_${fstem}.sh
+	fi
 done
